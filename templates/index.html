@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineVec — Film Discovery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-dot"></span>
+        <span>CineVec</span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Search mode">
+        <button class="nav-tab active" data-mode="movie">Similar Films</button>
+        <button class="nav-tab" data-mode="query">Describe a Vibe</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="search-hero">
+      <h1 class="headline">Find your next <em>favorite</em> film.</h1>
+
+      <div id="movie-input-group" class="search-bar">
+        <select id="movie-select" aria-label="Choose a movie"></select>
+        <button id="btn-recommend-movie" class="btn-search">Discover</button>
+      </div>
+
+      <div id="query-input-group" class="search-bar hidden">
+        <input
+          type="text"
+          id="plot-query"
+          placeholder="Try: 'high-stakes racing rivalry' or 'lonely astronaut on Mars'..."
+          autocomplete="off"
+        />
+        <button id="btn-recommend-query" class="btn-search">Search</button>
+      </div>
+
+      <div id="quick-picks" class="quick-picks"></div>
+    </section>
+
+    <section id="selected-movie-card" class="spotlight hidden"></section>
+
+    <section id="results-section" class="results-section hidden">
+      <div class="results-toolbar">
+        <h2 id="results-heading" class="results-heading">Recommended for you</h2>
+        <div class="view-toggle" role="group" aria-label="Ranking method">
+          <button class="toggle-btn active" data-engine="embeddings">Best Match</button>
+          <button class="toggle-btn" data-engine="tfidf">Keyword Match</button>
+          <button class="toggle-btn" data-engine="compare">Compare Both</button>
+        </div>
+      </div>
+
+      <div id="results-container" class="results-grid"></div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
