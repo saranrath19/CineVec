@@ -65,9 +65,9 @@ class MovieRecommender:
         self.tfidf_matrix = joblib.load(
             os.path.join(artifact_dir, "tfidf_matrix.joblib")
         )
-        self.embeddings = np.load(os.path.join(artifact_dir, "embeddings.npy"))
-        self.tfidf_sim = np.load(os.path.join(artifact_dir, "tfidf_sim.npy"))
-        self.embed_sim = np.load(os.path.join(artifact_dir, "embed_sim.npy"))
+        self.embeddings = np.load(os.path.join(artifact_dir, "embeddings.npy"), mmap_mode="r")
+        self.tfidf_sim = np.load(os.path.join(artifact_dir, "tfidf_sim.npy"), mmap_mode="r")
+        self.embed_sim = np.load(os.path.join(artifact_dir, "embed_sim.npy"), mmap_mode="r")
         return True
 
     def _explain_overlap(
