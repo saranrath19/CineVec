@@ -124,9 +124,7 @@ class MovieRecommender:
         t_scores = cosine_similarity(q_tfidf, self.tfidf_matrix).flatten()
         t_top = [(int(i), float(t_scores[i])) for i in t_scores.argsort()[::-1][:top_n]]
 
-        q_embed = self.embedder.encode([query], normalize_embeddings=True)
-        e_scores = cosine_similarity(q_embed, self.embeddings).flatten()
-        e_top = [(int(i), float(e_scores[i])) for i in e_scores.argsort()[::-1][:top_n]]
+        
 
         return {
             "query": query,
