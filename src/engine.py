@@ -2,7 +2,6 @@ import os
 import joblib
 import numpy as np
 import pandas as pd
-from sentence_transformers import SentenceTransformer
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -16,12 +15,9 @@ class MovieRecommender:
             ngram_range=(1, 2),
             max_features=8000,
         )
-        self.embedder = SentenceTransformer(model_name)
         self.df = None
         self.tfidf_matrix = None
-        self.embeddings = None
-        self.tfidf_sim = None
-        self.embed_sim = None
+        
 
     def fit(self, df: pd.DataFrame):
         self.df = df.reset_index(drop=True)
@@ -29,13 +25,9 @@ class MovieRecommender:
 
         # Engine A: TF-IDF
         self.tfidf_matrix = self.tfidf.fit_transform(corpus)
-        self.tfidf_sim = cosine_similarity(self.tfidf_matrix, self.tfidf_matrix)
+        
 
-        # Engine B: Dense Embeddings
-        self.embeddings = self.embedder.encode(
-            corpus, normalize_embeddings=True
-        )
-        self.embed_sim = cosine_similarity(self.embeddings, self.embeddings)
+
 
     def save_artifacts(self, artifact_dir: str = "artifacts"):
         os.makedirs(artifact_dir, exist_ok=True)
@@ -44,18 +36,13 @@ class MovieRecommender:
         joblib.dump(
             self.tfidf_matrix, os.path.join(artifact_dir, "tfidf_matrix.joblib")
         )
-        np.save(os.path.join(artifact_dir, "embeddings.npy"), self.embeddings)
-        np.save(os.path.join(artifact_dir, "tfidf_sim.npy"), self.tfidf_sim)
-        np.save(os.path.join(artifact_dir, "embed_sim.npy"), self.embed_sim)
+        
 
     def load_artifacts(self, artifact_dir: str = "artifacts") -> bool:
         files = [
             "movies.pkl",
             "tfidf.joblib",
             "tfidf_matrix.joblib",
-            "embeddings.npy",
-            "tfidf_sim.npy",
-            "embed_sim.npy",
         ]
         if not all(os.path.exists(os.path.join(artifact_dir, f)) for f in files):
             return False
@@ -65,9 +52,6 @@ class MovieRecommender:
         self.tfidf_matrix = joblib.load(
             os.path.join(artifact_dir, "tfidf_matrix.joblib")
         )
-        self.embeddings = np.load(os.path.join(artifact_dir, "embeddings.npy"), mmap_mode="r")
-        self.tfidf_sim = np.load(os.path.join(artifact_dir, "tfidf_sim.npy"), mmap_mode="r")
-        self.embed_sim = np.load(os.path.join(artifact_dir, "embed_sim.npy"), mmap_mode="r")
         return True
 
     def _explain_overlap(
@@ -110,13 +94,9 @@ class MovieRecommender:
             raise ValueError(f"Movie '{title}' not found.")
 
         idx = matches.index[0]
+        sim_scores = cosine_similarity(self.tfidf_matrix[idx], self.tfidf_matrix).flatten()
         tfidf_scores = sorted(
-            [(i, s) for i, s in enumerate(self.tfidf_sim[idx]) if i != idx],
-            key=lambda x: x[1],
-            reverse=True,
-        )[:top_n]
-        embed_scores = sorted(
-            [(i, s) for i, s in enumerate(self.embed_sim[idx]) if i != idx],
+            [(int(i), float(s)) for i, s in enumerate(sim_scores) if i != idx],
             key=lambda x: x[1],
             reverse=True,
         )[:top_n]
@@ -136,7 +116,7 @@ class MovieRecommender:
                 "overview": selected["overview"],
             },
             "tfidf": self._format_results(tfidf_scores, base_idx=idx),
-            "embeddings": self._format_results(embed_scores, base_idx=idx),
+            "embeddings": [],
         }
 
     def recommend_by_query(self, query: str, top_n: int = 4) -> dict:
@@ -151,5 +131,5 @@ class MovieRecommender:
         return {
             "query": query,
             "tfidf": self._format_results(t_top),
-            "embeddings": self._format_results(e_top),
+            "embeddings": [],
         }
